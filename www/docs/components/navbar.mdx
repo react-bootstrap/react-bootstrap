@@ -161,6 +161,46 @@ Watch out! You **need** to provide a breakpoint value to `expand` in order for t
   {NavbarCollapsible}
 </CodeBlock>
 
+### React Router
+
+Use the `as` prop to render `Navbar.Brand` and `Nav.Link` with your router's link component. The router provider (for example, `BrowserRouter`) must wrap your application, and `collapseOnSelect` will close the collapsed menu when a `Nav.Link` is selected.
+
+```jsx
+import { Link } from 'react-router-dom';
+import Container from 'react-bootstrap/Container';
+import Nav from 'react-bootstrap/Nav';
+import Navbar from 'react-bootstrap/Navbar';
+
+export function AppNavbar() {
+  return (
+    <Navbar
+      expand="lg"
+      collapseOnSelect
+      sticky="top"
+      bg="dark"
+      variant="dark"
+    >
+      <Container>
+        <Navbar.Brand as={Link} to="/">
+          My app
+        </Navbar.Brand>
+        <Navbar.Toggle aria-controls="main-navbar-nav" />
+        <Navbar.Collapse id="main-navbar-nav">
+          <Nav className="me-auto">
+            <Nav.Link as={Link} to="/about">
+              About
+            </Nav.Link>
+            <Nav.Link as={Link} to="/contact">
+              Contact
+            </Nav.Link>
+          </Nav>
+        </Navbar.Collapse>
+      </Container>
+    </Navbar>
+  );
+}
+```
+
 ### Offcanvas
 
 Transform your expanding and collapsing navbar into an offcanvas drawer with the offcanvas component.
