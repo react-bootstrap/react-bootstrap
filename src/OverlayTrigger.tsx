@@ -138,7 +138,7 @@ const OverlayTrigger: React.FC<OverlayTriggerProps> = ({
 
   const delay = normalizeDelay(propsDelay);
 
-  const { onFocus, onBlur, onClick } =
+  const { onFocus, onBlur, onClick, onMouseOver, onMouseOut } =
     typeof children !== 'function'
       ? React.Children.only(children).props
       : ({} as any);
@@ -198,15 +198,17 @@ const OverlayTrigger: React.FC<OverlayTriggerProps> = ({
   const handleMouseOver = useCallback(
     (...args: [React.MouseEvent, ...any[]]) => {
       handleMouseOverOut(handleShow, args, 'fromElement');
+      onMouseOver?.(...args);
     },
-    [handleShow],
+    [handleShow, onMouseOver],
   );
 
   const handleMouseOut = useCallback(
     (...args: [React.MouseEvent, ...any[]]) => {
       handleMouseOverOut(handleHide, args, 'toElement');
+      onMouseOut?.(...args);
     },
-    [handleHide],
+    [handleHide, onMouseOut],
   );
 
   const triggers: string[] = trigger == null ? [] : [].concat(trigger as any);
