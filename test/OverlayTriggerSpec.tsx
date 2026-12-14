@@ -136,6 +136,32 @@ describe('<OverlayTrigger>', () => {
     expect(callback).toHaveBeenCalled();
   });
 
+  it('preserves child hover handlers when filtering moves within the trigger', () => {
+    const onMouseOver = vi.fn();
+    const onMouseOut = vi.fn();
+    const onToggle = vi.fn();
+
+    render(
+      <OverlayTrigger overlay={<TemplateDiv />} onToggle={onToggle}>
+        <button type="button" onMouseOver={onMouseOver} onMouseOut={onMouseOut}>
+          <span>label</span>
+        </button>
+      </OverlayTrigger>,
+    );
+
+    const button = screen.getByRole('button');
+    const label = screen.getByText('label');
+    fireEvent.mouseOver(button);
+    fireEvent.mouseOut(button, { relatedTarget: label });
+    fireEvent.mouseOver(label, { relatedTarget: button });
+    fireEvent.mouseOut(label);
+
+    expect(onMouseOver).toHaveBeenCalledTimes(2);
+    expect(onMouseOut).toHaveBeenCalledTimes(2);
+    expect(onMouseOver.mock.calls[1][0].target).toBe(label);
+    expect(onToggle.mock.calls).toEqual([[true], [false]]);
+  });
+
   it('Should be controllable', () => {
     const callback = vi.fn();
 
