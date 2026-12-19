@@ -856,6 +856,29 @@ describe('<Carousel>', () => {
       expect(onSelectSpy).toHaveBeenCalledWith(0, expect.anything());
     });
 
+    it.each([
+      { startX: 50, endX: 0, index: 0 },
+      { startX: 0, endX: 50, index: 2 },
+    ])('should swipe to index $index in RTL', ({ startX, endX, index }) => {
+      render(
+        <ThemeProvider dir="rtl">
+          <Carousel
+            activeIndex={1}
+            interval={null}
+            onSelect={onSelectSpy}
+            data-testid="rtl-carousel"
+          >
+            {items}
+          </Carousel>
+        </ThemeProvider>,
+      );
+
+      const target = screen.getByTestId('rtl-carousel');
+      generateTouchEvents({ target, startX, endX });
+      expect(onSelectSpy).toHaveBeenCalledOnce();
+      expect(onSelectSpy).toHaveBeenCalledWith(index, expect.anything());
+    });
+
     it('should not swipe if swipe detected is under the swipe threshold', () => {
       generateTouchEvents({ target: carousel, startX: 0, endX: 35 });
 
