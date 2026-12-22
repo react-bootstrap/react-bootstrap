@@ -1,5 +1,5 @@
 import css from 'dom-helpers/css';
-import transitionEnd from 'dom-helpers/transitionEnd';
+import listen from 'dom-helpers/listen';
 
 function parseDuration(
   node: HTMLElement,
@@ -12,18 +12,18 @@ function parseDuration(
 
 export default function transitionEndListener(
   element: HTMLElement,
-  handler: (e: TransitionEvent) => void,
+  handler: () => void,
 ) {
   const duration = parseDuration(element, 'transitionDuration');
   const delay = parseDuration(element, 'transitionDelay');
-  const remove = transitionEnd(
-    element,
-    (e) => {
-      if (e.target === element) {
-        remove();
-        handler(e);
-      }
-    },
-    duration + delay,
-  );
+
+  const finish = () => {
+    clearTimeout(fallback);
+    remove();
+    handler();
+  };
+  const remove = listen(element, 'transitionend', (e) => {
+    if (e.target === element) finish();
+  });
+  const fallback = setTimeout(finish, duration + delay + 5);
 }
