@@ -5,11 +5,9 @@ sidebar_position: 2
 
 import DismissibleControlled from '!!raw-loader!../examples/Alert/DismissibleControlled';
 
-React-Bootstrap is a complete re-implementation of the
-Bootstrap components using React. It has **no dependency
-on either `bootstrap.js` or jQuery.** If you have React
-setup and React-Bootstrap installed, you have everything
-you need.
+React-Bootstrap re-implements Bootstrap components using React.
+You can use the components without loading Bootstrap’s JavaScript or jQuery.
+See [Stylesheets](introduction.mdx#stylesheets) for how to include Bootstrap’s CSS.
 
 Methods and events using jQuery is done imperatively
 by directly manipulating the DOM. In contrast, React
@@ -111,3 +109,11 @@ $('.btn-primary').on('click', function(e) {
     $('.secondCollapsible').addClass('d-none');
 })
 ```
+
+## ScrollSpy
+
+React-Bootstrap does not provide a ScrollSpy component. Which element scrolls
+and what counts as the active section depend on the layout of your page. If you
+need scroll-based navigation highlighting, track the active section in your
+application and set [`Nav`](../components/navs.mdx)’s `activeKey` to the matching
+`Nav.Link`’s `eventKey`, or its `href` if you did not supply an `eventKey`.
