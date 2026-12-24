@@ -475,7 +475,7 @@ const Carousel: DynamicRefForwardingComponent<'div', CarouselProps> =
       const handleTouchEnd = useCallback(
         (event) => {
           if (touch) {
-            const touchDeltaX = touchDeltaXRef.current;
+            const touchDeltaX = touchDeltaXRef.current * (isRTL ? -1 : 1);
 
             if (Math.abs(touchDeltaX) > SWIPE_THRESHOLD) {
               if (touchDeltaX > 0) {
@@ -494,7 +494,16 @@ const Carousel: DynamicRefForwardingComponent<'div', CarouselProps> =
 
           onTouchEnd?.(event);
         },
-        [touch, pause, prev, next, touchUnpauseTimeout, interval, onTouchEnd],
+        [
+          touch,
+          isRTL,
+          pause,
+          prev,
+          next,
+          touchUnpauseTimeout,
+          interval,
+          onTouchEnd,
+        ],
       );
 
       const shouldPlay = interval != null && !paused && !isSliding;
