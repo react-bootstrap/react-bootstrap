@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import * as React from 'react';
 import { useContext } from 'react';
 import Button, { type ButtonProps, type CommonButtonProps } from './Button.js';
+import BsDropdownContext from './DropdownContext.js';
 import { useBootstrapPrefix } from './ThemeProvider.js';
 import useWrappedRefWithWarning from './useWrappedRefWithWarning.js';
 
@@ -59,6 +60,7 @@ const DropdownToggle: DropdownToggleComponent = React.forwardRef(
   ) => {
     const prefix = useBootstrapPrefix(bsPrefix, 'dropdown-toggle');
     const dropdownContext = useContext(DropdownContext);
+    const { toggleRef } = useContext(BsDropdownContext);
 
     if (childBsPrefix !== undefined) {
       (props as any).bsPrefix = childBsPrefix;
@@ -67,7 +69,7 @@ const DropdownToggle: DropdownToggleComponent = React.forwardRef(
     const [toggleProps] = useDropdownToggle();
 
     toggleProps.ref = useMergedRefs(
-      toggleProps.ref,
+      useMergedRefs(toggleProps.ref, toggleRef as any),
       useWrappedRefWithWarning(ref, 'DropdownToggle'),
     );
 
