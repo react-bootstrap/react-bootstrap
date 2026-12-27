@@ -528,6 +528,69 @@ describe('<Carousel>', () => {
     });
   });
 
+  describe('controlled wrapping', () => {
+    function renderControlled(from: number) {
+      const onSlide = vi.fn();
+      const onSelect = vi.fn();
+      const carousel = (index: number) => (
+        <React.StrictMode>
+          <Carousel
+            activeIndex={index}
+            interval={null}
+            onSelect={onSelect}
+            onSlide={onSlide}
+          >
+            {items}
+          </Carousel>
+        </React.StrictMode>
+      );
+      const { rerender } = render(carousel(from));
+      const setIndex = (index: number) => rerender(carousel(index));
+
+      return { onSlide, onSelect, setIndex };
+    }
+
+    it.each([
+      { control: 'Next', from: 2, to: 0, direction: 'start' },
+      { control: 'Previous', from: 0, to: 2, direction: 'end' },
+    ])(
+      'should keep the $control direction across an intermediate render',
+      ({ control, from, to, direction }) => {
+        const { onSlide, onSelect, setIndex } = renderControlled(from);
+
+        fireEvent.click(screen.getByText(control));
+        expect(onSelect).toHaveBeenCalledWith(to, expect.anything());
+        setIndex(from);
+        expect(onSlide).not.toHaveBeenCalled();
+        setIndex(to);
+
+        expect(onSlide).toHaveBeenCalledWith(to, direction);
+        const item = screen.getAllByTestId(CarouselItemTestId)[to];
+        expect(item.classList).toContain(`carousel-item-${direction}`);
+      },
+    );
+
+    it('should use index order when the parent selects a different slide', () => {
+      const { onSlide, setIndex } = renderControlled(2);
+
+      fireEvent.click(screen.getByText('Next'));
+      setIndex(1);
+
+      expect(onSlide).toHaveBeenCalledWith(1, 'end');
+    });
+
+    it('should let an indicator supersede a wrap to the same slide', () => {
+      const { onSlide, setIndex } = renderControlled(2);
+
+      fireEvent.click(screen.getByText('Next'));
+      setIndex(2);
+      fireEvent.click(screen.getByLabelText('Slide 1'));
+      setIndex(0);
+
+      expect(onSlide).toHaveBeenCalledWith(0, 'end');
+    });
+  });
+
   describe('wrapping', () => {
     let clock: ReturnType<typeof vi.useFakeTimers>;
 
