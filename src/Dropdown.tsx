@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import * as React from 'react';
-import { useContext, useMemo } from 'react';
+import { useContext, useMemo, useRef } from 'react';
 import BaseDropdown, { ToggleMetadata } from '@restart/ui/Dropdown';
 import { useUncontrolled } from 'uncontrollable';
 import useEventCallback from '@restart/hooks/useEventCallback';
@@ -45,6 +45,7 @@ const Dropdown: DynamicRefForwardingComponent<'div', DropdownProps> =
     const isInputGroup = useContext(InputGroupContext);
     const prefix = useBootstrapPrefix(bsPrefix, 'dropdown');
     const isRTL = useIsRTL();
+    const toggleRef = useRef<HTMLElement>(null);
 
     const isClosingPermitted = (source: string): boolean => {
       // autoClose=false only permits close on button click
@@ -61,12 +62,11 @@ const Dropdown: DynamicRefForwardingComponent<'div', DropdownProps> =
 
     const handleToggle = useEventCallback(
       (nextShow: boolean, meta: ToggleMetadata) => {
-        /** Checking if target of event is ToggleButton,
-         * if it is then nullify mousedown event
-         */
-        const isToggleButton = (
-          meta.originalEvent?.target as HTMLElement
-        )?.classList.contains('dropdown-toggle');
+        // Ignore a mousedown on our own toggle, the click that follows closes
+        // the menu. The target can also be an element inside the toggle.
+        const isToggleButton = toggleRef.current?.contains(
+          meta.originalEvent?.target as Node,
+        );
 
         if (isToggleButton && meta.source === 'mousedown') {
           return;
@@ -91,6 +91,7 @@ const Dropdown: DynamicRefForwardingComponent<'div', DropdownProps> =
         align,
         drop,
         isRTL,
+        toggleRef,
       }),
       [align, drop, isRTL],
     );

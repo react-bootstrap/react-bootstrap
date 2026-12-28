@@ -8,6 +8,7 @@ export type DropdownContextValue = {
   align?: AlignType;
   drop?: DropDirection;
   isRTL?: boolean;
+  toggleRef?: React.RefObject<HTMLElement | null>;
 };
 
 const DropdownContext = React.createContext<DropdownContextValue>({});

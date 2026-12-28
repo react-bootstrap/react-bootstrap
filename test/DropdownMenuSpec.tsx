@@ -135,6 +135,49 @@ describe('<Dropdown.Menu>', () => {
     expect(container.firstElementChild!.classList).not.toContain('show');
   });
 
+  it('should close with rootCloseEvent "mousedown" when clicking an element inside the toggle', () => {
+    render(
+      <Dropdown data-testid="dropdown">
+        <Dropdown.Toggle id="dropdown-icon">
+          <span data-testid="icon" />
+        </Dropdown.Toggle>
+        <Dropdown.Menu rootCloseEvent="mousedown">
+          <Dropdown.Item>Action</Dropdown.Item>
+        </Dropdown.Menu>
+      </Dropdown>,
+    );
+    const icon = screen.getByTestId('icon');
+
+    fireEvent.mouseDown(icon);
+    fireEvent.click(icon);
+    expect(screen.getByTestId('dropdown').classList).toContain('show');
+
+    fireEvent.mouseDown(icon);
+    fireEvent.click(icon);
+    expect(screen.getByTestId('dropdown').classList).not.toContain('show');
+  });
+
+  it('should close with rootCloseEvent "mousedown" when clicking the toggle of another dropdown', () => {
+    render(
+      ['first', 'second'].map((name) => (
+        <Dropdown key={name} data-testid={name}>
+          <Dropdown.Toggle id={`${name}-toggle`}>{name}</Dropdown.Toggle>
+          <Dropdown.Menu rootCloseEvent="mousedown">
+            <Dropdown.Item>Action</Dropdown.Item>
+          </Dropdown.Menu>
+        </Dropdown>
+      )),
+    );
+
+    fireEvent.click(screen.getByText('first'));
+    expect(screen.getByTestId('first').classList).toContain('show');
+
+    fireEvent.mouseDown(screen.getByText('second'));
+    fireEvent.click(screen.getByText('second'));
+    expect(screen.getByTestId('first').classList).not.toContain('show');
+    expect(screen.getByTestId('second').classList).toContain('show');
+  });
+
   describe('getDropdownMenuPlacement', () => {
     it('should return top placement', () => {
       expect(getDropdownMenuPlacement(false, 'up', false)).toEqual('top-start');
