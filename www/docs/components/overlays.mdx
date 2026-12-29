@@ -94,20 +94,25 @@ element than the one that triggers its visibility.
 
 ### Examples
 
-Hover over the links below to see tooltips.
+To add a tooltip to a link, wrap the link in `<OverlayTrigger>` and
+pass a `<Tooltip>` to the `overlay` prop. Hover over a link below or
+focus it with the keyboard to see its tooltip.
 
 <CodeBlock language="jsx" live noInline>
   {TooltipInCopy}
 </CodeBlock>
 
-You can pass the `Overlay` injected props directly to the
-Tooltip component.
+Use `<Overlay>` to control when a tooltip appears. Here, clicking the
+button toggles `show`, and `target` anchors the tooltip to the button.
+Spread the props from `<Overlay>` onto `<Tooltip>` so it receives the
+`ref` and `style` it needs for positioning.
 
 <CodeBlock language="jsx" live>
   {TooltipOverlay}
 </CodeBlock>
 
-Or pass a Tooltip element to `OverlayTrigger` instead.
+Set `placement` on `<OverlayTrigger>` to choose which side of the
+button the tooltip appears on.
 
 <CodeBlock language="jsx" live>
   {TooltipPositioned}
