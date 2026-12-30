@@ -23,6 +23,20 @@ describe('<FormRange>', () => {
     expect(element.getAttribute('type')).toEqual('range');
   });
 
+  it('should update validation classes when the validation state changes', () => {
+    const { rerender } = render(<FormRange isInvalid />);
+    const element = screen.getByRole('slider');
+    expect(element.classList).toContain('is-invalid');
+    expect(element.classList).not.toContain('is-valid');
+
+    rerender(<FormRange isValid />);
+    expect(element.classList).toContain('is-valid');
+    expect(element.classList).not.toContain('is-invalid');
+
+    rerender(<FormRange isValid={false} isInvalid={false} />);
+    expect(element.className).toEqual('form-range');
+  });
+
   it('should render controlId as id correctly', () => {
     render(
       <FormGroup controlId="control-id">
