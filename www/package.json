@@ -35,7 +35,7 @@
     "react-docgen": "^8.0.5",
     "react-dom": "^19.3.1",
     "react-live": "^2.4.1",
-    "sass": "^1.109.0",
+    "sass": "^2.3.0",
     "yup": "^1.7.1"
   },
   "devDependencies": {
