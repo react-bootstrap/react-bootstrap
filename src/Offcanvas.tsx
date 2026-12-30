@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import useDebouncedCallback from '@restart/hooks/useDebouncedCallback';
 import useEventCallback from '@restart/hooks/useEventCallback';
 import useEventListener from '@restart/hooks/useEventListener';
+import { mergeRefs } from '@restart/hooks/useMergedRefs';
 import * as React from 'react';
 import { useCallback, useMemo, useRef } from 'react';
 import BaseModal, { type ModalHandle } from '@restart/ui/Modal';
@@ -165,7 +166,7 @@ const Offcanvas = React.forwardRef<ModalHandle, OffcanvasProps>(
           `${bsPrefix}-${placement}`,
         )}
         aria-labelledby={ariaLabelledby}
-        ref={offcanvasRef}
+        ref={mergeRefs(dialogProps.ref, offcanvasRef)}
       >
         {children}
       </div>
