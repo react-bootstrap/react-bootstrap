@@ -8,6 +8,7 @@ describe('<ListGroupItem>', () => {
 
     const item = screen.getByTestId('test');
     expect(item.tagName).toEqual('DIV');
+    expect(item.hasAttribute('type')).toBe(false);
     expect(item.classList).toContain('list-group-item');
   });
 
@@ -64,11 +65,46 @@ describe('<ListGroupItem>', () => {
       expect(item.classList).toContain('list-group-item-action');
     });
 
+    it('does not submit the surrounding form', () => {
+      const onSubmit = vi.fn((event) => event.preventDefault());
+      const onClick = vi.fn();
+
+      render(
+        <form onSubmit={onSubmit}>
+          <ListGroupItem action onClick={onClick} />
+        </form>,
+      );
+
+      fireEvent.click(screen.getByRole('button'));
+      expect(onClick).toHaveBeenCalledOnce();
+      expect(onSubmit).not.toHaveBeenCalled();
+    });
+
+    it('defaults to type="button" with an explicit button element', () => {
+      render(<ListGroupItem as="button" type={undefined} />);
+
+      expect(screen.getByRole('button').getAttribute('type')).toEqual('button');
+    });
+
+    it('submits the form with an explicit submit type', () => {
+      const onSubmit = vi.fn((event) => event.preventDefault());
+
+      render(
+        <form onSubmit={onSubmit}>
+          <ListGroupItem action type="submit" />
+        </form>,
+      );
+
+      fireEvent.click(screen.getByRole('button'));
+      expect(onSubmit).toHaveBeenCalledOnce();
+    });
+
     it('renders an anchor', () => {
       render(<ListGroupItem action href="/foo" data-testid="test" />);
 
       const item = screen.getByTestId('test');
       expect(item.tagName).toEqual('A');
+      expect(item.hasAttribute('type')).toBe(false);
       expect(item.classList).toContain('list-group-item-action');
       expect(item.getAttribute('href')).to.be.equal('/foo');
     });

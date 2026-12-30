@@ -87,6 +87,10 @@ const ListGroupItem: DynamicRefForwardingComponent<'a', ListGroupItemProps> =
 
       const Component = as || (action ? (props.href ? 'a' : 'button') : 'div');
 
+      if (Component === 'button') {
+        (props as React.ComponentProps<'button'>).type ??= 'button';
+      }
+
       warn(
         !!as || !(!action && props.href),
         '`action=false` and `href` should not be used together.',
