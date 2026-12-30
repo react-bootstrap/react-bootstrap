@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import type { ModalHandle } from '@restart/ui/Modal';
 import ModalManager from '@restart/ui/ModalManager';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import Offcanvas from '../src/Offcanvas';
@@ -8,6 +9,70 @@ import Offcanvas from '../src/Offcanvas';
 const noop = () => {};
 
 describe('<Offcanvas>', () => {
+  it('Should expose the offcanvas dialog through its ref', () => {
+    const ref = React.createRef<ModalHandle>();
+    render(<Offcanvas show ref={ref} data-testid="test" />);
+
+    expect(ref.current!.dialog).toBe(screen.getByTestId('test'));
+  });
+
+  it('Should keep the cleanup returned from a callback ref', () => {
+    const cleanup = vi.fn();
+    const ref = vi.fn((handle: ModalHandle | null) =>
+      handle ? cleanup : undefined,
+    );
+    const { rerender, unmount } = render(<Offcanvas show ref={ref} />);
+
+    rerender(<Offcanvas show ref={ref} className="updated" />);
+    expect(ref).toHaveBeenCalledOnce();
+
+    unmount();
+    expect(cleanup).toHaveBeenCalledOnce();
+    expect(ref).toHaveBeenCalledOnce();
+  });
+
+  it('Should move focus inside the offcanvas and restore it on hide', async () => {
+    const Test = ({ show }: { show: boolean }) => (
+      <>
+        <button data-testid="outside">Open</button>
+        <Offcanvas show={show}>
+          <button data-testid="inside">Close</button>
+        </Offcanvas>
+      </>
+    );
+    const { rerender } = render(<Test show={false} />);
+    const outside = screen.getByTestId('outside');
+    const inside = screen.getByTestId('inside');
+    outside.focus();
+    expect(document.activeElement).toBe(outside);
+
+    rerender(<Test show />);
+    await waitFor(() => expect(document.activeElement).toBe(inside));
+
+    outside.focus();
+    await waitFor(() => expect(document.activeElement).toBe(inside));
+
+    rerender(<Test show={false} />);
+    await waitFor(() => expect(document.activeElement).toBe(outside));
+  });
+
+  it('Should allow focus outside when autofocus and focus enforcement are disabled', () => {
+    const Test = ({ show }: { show: boolean }) => (
+      <>
+        <button data-testid="outside">Open</button>
+        <Offcanvas show={show} autoFocus={false} enforceFocus={false}>
+          <button>Close</button>
+        </Offcanvas>
+      </>
+    );
+    const { rerender } = render(<Test show={false} />);
+    const outside = screen.getByTestId('outside');
+    outside.focus();
+    rerender(<Test show />);
+
+    expect(document.activeElement).toBe(outside);
+  });
+
   it('Should render the modal content', () => {
     render(
       <Offcanvas show onHide={noop}>
@@ -266,6 +331,15 @@ describe('<Offcanvas>', () => {
     );
 
     expect(containerRef.current.style.overflow).toEqual('scroll');
+  });
+
+  it('Should hide its open responsive dialog when it is no longer fixed', async () => {
+    const onHide = vi.fn();
+    render(<Offcanvas show responsive="lg" onHide={onHide} />);
+
+    fireEvent(window, new Event('resize'));
+
+    await waitFor(() => expect(onHide).toHaveBeenCalledOnce());
   });
 
   it('should set responsive class', () => {
