@@ -1,7 +1,9 @@
 import * as React from 'react';
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import FormCheck from '../src/FormCheck';
+import FormControl from '../src/FormControl';
+import FormGroup from '../src/FormGroup';
 import Switch from '../src/Switch';
 
 describe('<FormCheck>', () => {
@@ -193,6 +195,87 @@ describe('<FormCheck>', () => {
     expect(label.classList).toContain('form-check-label');
     expect(label.getAttribute('for')).toEqual('switch-id');
     expect(label.innerText).toEqual('My label');
+  });
+
+  (['checkbox', 'radio', 'switch'] as const).forEach((type) => {
+    it(`should associate the label with a ${type} that has no id`, () => {
+      const onChange = vi.fn();
+      render(
+        <>
+          <FormCheck type={type} label="First" onChange={onChange} />
+          <FormCheck type={type} label="Second" />
+        </>,
+      );
+
+      const first = screen.getByLabelText<HTMLInputElement>('First');
+      const second = screen.getByLabelText<HTMLInputElement>('Second');
+      expect(first.id).not.toEqual(second.id);
+
+      fireEvent.click(screen.getByText('First'));
+
+      expect(onChange).toHaveBeenCalledOnce();
+      expect(first.checked).toEqual(true);
+      expect(second.checked).toEqual(false);
+    });
+  });
+
+  it('should keep the same generated id between renders', () => {
+    const { rerender } = render(<FormCheck label="My label" />);
+    const { id } = screen.getByLabelText('My label');
+
+    rerender(<FormCheck label="My label" isInvalid />);
+
+    expect(id).not.toEqual('');
+    expect(screen.getByLabelText('My label').id).toEqual(id);
+  });
+
+  it('should prefer controlId over a generated id', () => {
+    render(
+      <FormGroup controlId="group-id">
+        <FormCheck label="My label" />
+      </FormGroup>,
+    );
+
+    expect(screen.getByLabelText('My label').id).toEqual('group-id');
+  });
+
+  it('should not generate an id without a label', () => {
+    render(<FormCheck data-testid="test-id" />);
+
+    expect(screen.getByTestId('test-id').hasAttribute('id')).toEqual(false);
+  });
+
+  it('should not pass a generated id to controls inside the label', () => {
+    render(
+      <FormCheck
+        data-testid="test-id"
+        label={
+          <>
+            Other <FormControl data-testid="nested" />
+          </>
+        }
+      />,
+    );
+
+    expect(screen.getByTestId('test-id').id).not.toEqual('');
+    expect(screen.getByTestId('nested').hasAttribute('id')).toEqual(false);
+  });
+
+  it('should not generate an id for custom children', () => {
+    render(
+      <FormCheck>
+        <FormCheck.Label>
+          <FormCheck.Input /> My label
+        </FormCheck.Label>
+      </FormCheck>,
+    );
+
+    const input = screen.getByLabelText<HTMLInputElement>('My label');
+    expect(input.hasAttribute('id')).toEqual(false);
+
+    fireEvent.click(screen.getByText('My label'));
+
+    expect(input.checked).toEqual(true);
   });
 
   it('should support "as"', () => {

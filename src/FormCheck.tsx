@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import * as React from 'react';
-import { useContext, useMemo } from 'react';
+import { useContext, useId, useMemo } from 'react';
 import type { DynamicRefForwardingComponent } from '@restart/ui/types';
 import Feedback, { type FeedbackType } from './Feedback.js';
 import FormCheckInput from './FormCheckInput.js';
@@ -30,10 +30,12 @@ export interface FormCheckProps extends React.InputHTMLAttributes<HTMLInputEleme
   bsSwitchPrefix?: string | undefined;
 
   /**
-   * A HTML id attribute, necessary for proper form accessibility.
-   * An id is recommended for allowing label clicks to toggle the check control.
+   * A HTML id attribute, used to associate the label with the check control.
+   * If neither this nor a `controlId` from `<FormGroup>` is provided, an id is
+   * generated for a control rendered with the `label` prop.
    *
-   * This is **required** when `type="switch"` due to how they are rendered.
+   * When using custom `children`, provide an id to associate `FormCheck.Label`
+   * with `FormCheck.Input`.
    */
   id?: string | undefined;
 
@@ -148,9 +150,13 @@ const FormCheck: DynamicRefForwardingComponent<'input', FormCheckProps> =
         (!children && label != null && label !== false) ||
         hasChildOfType(children, FormCheckLabel);
 
+      const generatedId = useId();
+      const inputId = id || controlId || (hasLabel ? generatedId : undefined);
+
       const input = (
         <FormCheckInput
           {...props}
+          id={inputId}
           type={type === 'switch' ? 'checkbox' : type}
           ref={ref}
           isValid={isValid}
@@ -176,7 +182,9 @@ const FormCheck: DynamicRefForwardingComponent<'input', FormCheckProps> =
               <>
                 {input}
                 {hasLabel && (
-                  <FormCheckLabel title={title}>{label}</FormCheckLabel>
+                  <FormCheckLabel htmlFor={inputId} title={title}>
+                    {label}
+                  </FormCheckLabel>
                 )}
                 {feedback && (
                   <Feedback type={feedbackType} tooltip={feedbackTooltip}>
