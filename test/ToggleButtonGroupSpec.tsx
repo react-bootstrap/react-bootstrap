@@ -32,6 +32,37 @@ describe('ToggleButtonGroup', () => {
     );
   });
 
+  it('should submit individual checkbox names when the group has no name', () => {
+    const { container } = render(
+      <form>
+        <ToggleButtonGroup type="checkbox" defaultValue={[1, 2]}>
+          <ToggleButtonGroup.Button id="id1" name="email" value={1}>
+            Email
+          </ToggleButtonGroup.Button>
+          <ToggleButtonGroup.Button id="id2" name="sms" value={2}>
+            SMS
+          </ToggleButtonGroup.Button>
+        </ToggleButtonGroup>
+      </form>,
+    );
+
+    const data = new FormData(container.querySelector('form')!);
+    expect(data.get('email')).toBe('1');
+    expect(data.get('sms')).toBe('2');
+  });
+
+  it('should use the group name over a checkbox name', () => {
+    render(
+      <ToggleButtonGroup type="checkbox" name="alerts">
+        <ToggleButtonGroup.Button id="id1" name="email" value={1}>
+          Email
+        </ToggleButtonGroup.Button>
+      </ToggleButtonGroup>,
+    );
+
+    expect(screen.getByLabelText('Email').getAttribute('name')).toBe('alerts');
+  });
+
   it('should render checkboxes vertically', () => {
     const { container } = render(
       <ToggleButtonGroup type="checkbox" vertical>

@@ -142,7 +142,7 @@ const ToggleButtonGroup: DynamicRefForwardingComponent<
 
         return React.cloneElement(child, {
           type,
-          name: (child as any).name || name,
+          name: name ?? child.props.name,
           checked: values.indexOf(childVal) !== -1,
           onChange: chainFunction(childOnChange, handler),
         });
