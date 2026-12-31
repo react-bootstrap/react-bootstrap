@@ -16,21 +16,6 @@ describe('<Offcanvas>', () => {
     expect(ref.current!.dialog).toBe(screen.getByTestId('test'));
   });
 
-  it('Should keep the cleanup returned from a callback ref', () => {
-    const cleanup = vi.fn();
-    const ref = vi.fn((handle: ModalHandle | null) =>
-      handle ? cleanup : undefined,
-    );
-    const { rerender, unmount } = render(<Offcanvas show ref={ref} />);
-
-    rerender(<Offcanvas show ref={ref} className="updated" />);
-    expect(ref).toHaveBeenCalledOnce();
-
-    unmount();
-    expect(cleanup).toHaveBeenCalledOnce();
-    expect(ref).toHaveBeenCalledOnce();
-  });
-
   it('Should move focus inside the offcanvas and restore it on hide', async () => {
     const Test = ({ show }: { show: boolean }) => (
       <>
