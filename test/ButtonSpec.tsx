@@ -98,6 +98,67 @@ describe('<Button>', () => {
     expect(screen.getByRole('button').classList).toContain('disabled');
   });
 
+  it('Should prevent clicks on disabled anchor buttons', () => {
+    const onClick = vi.fn();
+    const onParentClick = vi.fn();
+
+    render(
+      <div onClick={onParentClick}>
+        <Button disabled href="/url" onClick={onClick}>
+          Title
+        </Button>
+      </div>,
+    );
+
+    expect(fireEvent.click(screen.getByRole('button'))).toBe(false);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onParentClick).not.toHaveBeenCalled();
+  });
+
+  it('Should prevent clicks on disabled custom buttons', () => {
+    const onClick = vi.fn();
+    const onParentClick = vi.fn();
+
+    render(
+      <div onClick={onParentClick}>
+        <Button as="div" disabled onClick={onClick}>
+          Title
+        </Button>
+      </div>,
+    );
+
+    expect(fireEvent.click(screen.getByRole('button'))).toBe(false);
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onParentClick).not.toHaveBeenCalled();
+  });
+
+  it('Should call onClick and prevent default for an enabled anchor button', () => {
+    const onClick = vi.fn();
+
+    render(
+      <Button href="#" onClick={onClick}>
+        Title
+      </Button>,
+    );
+
+    expect(fireEvent.click(screen.getByRole('button'))).toBe(false);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('Should not call onClick for a disabled native button', () => {
+    const onClick = vi.fn();
+
+    render(
+      <Button disabled onClick={onClick}>
+        Title
+      </Button>,
+    );
+
+    fireEvent.click(screen.getByRole('button'));
+
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
   it('Should apply variant class', () => {
     render(<Button variant="danger">Title</Button>);
 

@@ -83,6 +83,7 @@ const Button: DynamicRefForwardingComponent<'button', ButtonProps> =
         <Component
           {...buttonProps}
           {...props}
+          onClick={buttonProps.onClick ?? props.onClick}
           ref={ref}
           disabled={disabled}
           className={clsx(
