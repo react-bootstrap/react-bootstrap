@@ -139,24 +139,22 @@ const FormCheck: DynamicRefForwardingComponent<'input', FormCheckProps> =
       bsSwitchPrefix = useBootstrapPrefix(bsSwitchPrefix, 'form-switch');
 
       const { controlId } = useContext(FormContext);
+      const generatedId = useId();
+      const hasLabelProp = !children && label != null && label !== false;
+      const inputId =
+        id || controlId || (hasLabelProp ? generatedId : undefined);
       const innerFormContext = useMemo(
         () => ({
-          controlId: id || controlId,
+          controlId: inputId,
         }),
-        [controlId, id],
+        [inputId],
       );
 
-      const hasLabel =
-        (!children && label != null && label !== false) ||
-        hasChildOfType(children, FormCheckLabel);
-
-      const generatedId = useId();
-      const inputId = id || controlId || (hasLabel ? generatedId : undefined);
+      const hasLabel = hasLabelProp || hasChildOfType(children, FormCheckLabel);
 
       const input = (
         <FormCheckInput
           {...props}
-          id={inputId}
           type={type === 'switch' ? 'checkbox' : type}
           ref={ref}
           isValid={isValid}
@@ -182,9 +180,7 @@ const FormCheck: DynamicRefForwardingComponent<'input', FormCheckProps> =
               <>
                 {input}
                 {hasLabel && (
-                  <FormCheckLabel htmlFor={inputId} title={title}>
-                    {label}
-                  </FormCheckLabel>
+                  <FormCheckLabel title={title}>{label}</FormCheckLabel>
                 )}
                 {feedback && (
                   <Feedback type={feedbackType} tooltip={feedbackTooltip}>
