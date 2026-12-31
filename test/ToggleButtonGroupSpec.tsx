@@ -51,16 +51,20 @@ describe('ToggleButtonGroup', () => {
     expect(data.get('sms')).toBe('2');
   });
 
-  it('should use the group name over a checkbox name', () => {
+  it('should use the group name only for buttons without a name', () => {
     render(
       <ToggleButtonGroup type="checkbox" name="alerts">
         <ToggleButtonGroup.Button id="id1" name="email" value={1}>
           Email
         </ToggleButtonGroup.Button>
+        <ToggleButtonGroup.Button id="id2" value={2}>
+          SMS
+        </ToggleButtonGroup.Button>
       </ToggleButtonGroup>,
     );
 
-    expect(screen.getByLabelText('Email').getAttribute('name')).toBe('alerts');
+    expect(screen.getByLabelText('Email').getAttribute('name')).toBe('email');
+    expect(screen.getByLabelText('SMS').getAttribute('name')).toBe('alerts');
   });
 
   it('should render checkboxes vertically', () => {
