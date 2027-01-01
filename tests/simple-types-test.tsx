@@ -471,6 +471,8 @@ const MegaComponent = () => (
         </Form.Check>
         <Form.Range
           bsPrefix="prefix"
+          isInvalid
+          isValid
           ref={React.createRef<HTMLInputElement>()}
           min={0}
           max={100}

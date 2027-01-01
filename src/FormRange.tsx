@@ -22,10 +22,23 @@ export interface FormRangeProps extends Omit<
    * Uses `controlId` from `<FormGroup>` if not explicitly specified.
    */
   id?: string | undefined;
+
+  /**
+   * Add the `is-valid` class to show valid feedback.
+   */
+  isValid?: boolean | undefined;
+
+  /**
+   * Add the `is-invalid` class to show invalid feedback.
+   */
+  isInvalid?: boolean | undefined;
 }
 
 const FormRange = React.forwardRef<HTMLInputElement, FormRangeProps>(
-  ({ bsPrefix, className, id, ...props }, ref) => {
+  (
+    { bsPrefix, className, id, isValid = false, isInvalid = false, ...props },
+    ref,
+  ) => {
     const { controlId } = useContext(FormContext);
     bsPrefix = useBootstrapPrefix(bsPrefix, 'form-range');
 
@@ -34,7 +47,12 @@ const FormRange = React.forwardRef<HTMLInputElement, FormRangeProps>(
         {...props}
         type="range"
         ref={ref}
-        className={clsx(className, bsPrefix)}
+        className={clsx(
+          className,
+          bsPrefix,
+          isValid && 'is-valid',
+          isInvalid && 'is-invalid',
+        )}
         id={id || controlId}
       />
     );
