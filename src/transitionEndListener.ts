@@ -1,4 +1,4 @@
-import transitionEnd from './internal/transitionEnd.js';
+import listen from 'dom-helpers/listen';
 
 export function parseDuration(
   node: HTMLElement,
@@ -11,18 +11,18 @@ export function parseDuration(
 
 export default function transitionEndListener(
   element: HTMLElement,
-  handler: (e: TransitionEvent) => void,
+  handler: () => void,
 ) {
   const duration = parseDuration(element, 'transition-duration');
   const delay = parseDuration(element, 'transition-delay');
-  const remove = transitionEnd(
-    element,
-    (e) => {
-      if (e.target === element) {
-        remove();
-        handler(e);
-      }
-    },
-    duration + delay,
-  );
+
+  const finish = () => {
+    clearTimeout(fallback);
+    remove();
+    handler();
+  };
+  const remove = listen(element, 'transitionend', (e) => {
+    if (e.target === element) finish();
+  });
+  const fallback = setTimeout(finish, duration + delay + 5);
 }

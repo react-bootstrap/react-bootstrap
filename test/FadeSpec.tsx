@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { describe, expect, it, vi } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, render, screen, waitFor } from '@testing-library/react';
 
 import Fade, { FadeProps } from '../src/Fade';
 
@@ -110,5 +110,37 @@ describe('Fade', () => {
     );
 
     waitFor(() => expect(onEnteringSpy).toHaveBeenCalled());
+  });
+
+  describe('interrupted transition', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('should finish the exit when it interrupts the enter', () => {
+      const onExitedSpy = vi.fn();
+      const child = <div style={{ transitionDuration: '100ms' }} />;
+
+      const { rerender } = render(<Fade>{child}</Fade>);
+      rerender(<Fade in>{child}</Fade>);
+      act(() => {
+        vi.advanceTimersByTime(60);
+      });
+
+      rerender(<Fade onExited={onExitedSpy}>{child}</Fade>);
+      act(() => {
+        vi.advanceTimersByTime(104);
+      });
+      expect(onExitedSpy).not.toHaveBeenCalled();
+
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(onExitedSpy).toHaveBeenCalledTimes(1);
+    });
   });
 });
