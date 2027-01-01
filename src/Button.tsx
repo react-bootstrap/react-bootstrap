@@ -1,14 +1,11 @@
 import clsx from 'clsx';
 import * as React from 'react';
-import {
-  useButtonProps,
-  type ButtonProps as BaseButtonProps,
-} from '@restart/ui/Button';
+import { useButtonProps, type BaseButtonProps } from '@restart/ui/Button';
 import type { DynamicRefForwardingComponent } from '@restart/ui/types';
 import { useBootstrapPrefix } from './ThemeProvider.js';
 import type { ButtonVariant } from './types.js';
 
-export interface ButtonProps extends BaseButtonProps {
+interface ButtonOwnProps extends BaseButtonProps {
   /**
    * @default 'btn'
    */
@@ -52,6 +49,14 @@ export interface ButtonProps extends BaseButtonProps {
    */
   href?: string | undefined;
 }
+
+export interface ButtonProps
+  extends ButtonOwnProps, React.ComponentPropsWithoutRef<'button'> {}
+
+type AnchorButtonProps = ButtonOwnProps &
+  React.ComponentPropsWithRef<'a'> & { as?: 'a' | undefined } & (
+    { href: string } | { target: string } | { rel: string } | { as: 'a' }
+  );
 
 export type CommonButtonProps = 'href' | 'size' | 'variant' | 'disabled';
 
@@ -100,4 +105,5 @@ const Button: DynamicRefForwardingComponent<'button', ButtonProps> =
 
 Button.displayName = 'Button';
 
-export default Button;
+export default Button as ((props: AnchorButtonProps) => React.ReactNode) &
+  typeof Button;
