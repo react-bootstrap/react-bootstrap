@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import * as React from 'react';
-import { useContext, useMemo } from 'react';
+import { useContext, useId, useMemo } from 'react';
 import type { DynamicRefForwardingComponent } from '@restart/ui/types';
 import Feedback, { type FeedbackType } from './Feedback.js';
 import FormCheckInput from './FormCheckInput.js';
@@ -30,10 +30,12 @@ export interface FormCheckProps extends React.InputHTMLAttributes<HTMLInputEleme
   bsSwitchPrefix?: string | undefined;
 
   /**
-   * A HTML id attribute, necessary for proper form accessibility.
-   * An id is recommended for allowing label clicks to toggle the check control.
+   * A HTML id attribute, used to associate the label with the check control.
+   * If neither this nor a `controlId` from `<FormGroup>` is provided, an id is
+   * generated for a control rendered with the `label` prop.
    *
-   * This is **required** when `type="switch"` due to how they are rendered.
+   * When using custom `children`, provide an id to associate `FormCheck.Label`
+   * with `FormCheck.Input`.
    */
   id?: string | undefined;
 
@@ -137,16 +139,18 @@ const FormCheck: DynamicRefForwardingComponent<'input', FormCheckProps> =
       bsSwitchPrefix = useBootstrapPrefix(bsSwitchPrefix, 'form-switch');
 
       const { controlId } = useContext(FormContext);
+      const generatedId = useId();
+      const hasLabelProp = !children && label != null && label !== false;
+      const inputId =
+        id || controlId || (hasLabelProp ? generatedId : undefined);
       const innerFormContext = useMemo(
         () => ({
-          controlId: id || controlId,
+          controlId: inputId,
         }),
-        [controlId, id],
+        [inputId],
       );
 
-      const hasLabel =
-        (!children && label != null && label !== false) ||
-        hasChildOfType(children, FormCheckLabel);
+      const hasLabel = hasLabelProp || hasChildOfType(children, FormCheckLabel);
 
       const input = (
         <FormCheckInput

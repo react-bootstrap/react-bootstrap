@@ -1,7 +1,8 @@
 import * as React from 'react';
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
 import FormCheck from '../src/FormCheck';
+import FormGroup from '../src/FormGroup';
 import Switch from '../src/Switch';
 
 describe('<FormCheck>', () => {
@@ -193,6 +194,56 @@ describe('<FormCheck>', () => {
     expect(label.classList).toContain('form-check-label');
     expect(label.getAttribute('for')).toEqual('switch-id');
     expect(label.innerText).toEqual('My label');
+  });
+
+  it('should associate the label with an input that has no id', () => {
+    const onChange = vi.fn();
+    render(<FormCheck label="My label" onChange={onChange} />);
+
+    fireEvent.click(screen.getByText('My label'));
+
+    expect(onChange).toHaveBeenCalledOnce();
+    expect(screen.getByLabelText<HTMLInputElement>('My label').checked).toEqual(
+      true,
+    );
+  });
+
+  it('should keep the same generated id between renders', () => {
+    const { rerender } = render(<FormCheck label="My label" />);
+    const { id } = screen.getByLabelText('My label');
+
+    rerender(<FormCheck label="My label" isInvalid />);
+
+    expect(id).not.toEqual('');
+    expect(screen.getByLabelText('My label').id).toEqual(id);
+  });
+
+  it('should prefer controlId over a generated id', () => {
+    render(
+      <FormGroup controlId="group-id">
+        <FormCheck label="My label" />
+      </FormGroup>,
+    );
+
+    expect(screen.getByLabelText('My label').id).toEqual('group-id');
+  });
+
+  it('should not generate an id without a label', () => {
+    render(<FormCheck data-testid="test-id" />);
+
+    expect(screen.getByTestId('test-id').hasAttribute('id')).toEqual(false);
+  });
+
+  it('should not generate an id for custom children', () => {
+    render(
+      <FormCheck>
+        <FormCheck.Input data-testid="test-id" />
+        <FormCheck.Label>My label</FormCheck.Label>
+      </FormCheck>,
+    );
+
+    expect(screen.getByTestId('test-id').hasAttribute('id')).toEqual(false);
+    expect(screen.getByText('My label').hasAttribute('for')).toEqual(false);
   });
 
   it('should support "as"', () => {
