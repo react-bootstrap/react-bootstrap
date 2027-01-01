@@ -255,7 +255,10 @@ const Carousel: DynamicRefForwardingComponent<'div', CarouselProps> =
       const prefix = useBootstrapPrefix(bsPrefix, 'carousel');
       const isRTL = useIsRTL();
 
-      const nextDirectionRef = useRef<string | null>(null);
+      const pendingSlideRef = useRef<{
+        index: number;
+        direction: 'prev' | 'next';
+      } | null>(null);
       const [direction, setDirection] = useState('next');
       const [paused, setPaused] = useState(false);
       const [isSliding, setIsSliding] = useState(false);
@@ -265,8 +268,11 @@ const Carousel: DynamicRefForwardingComponent<'div', CarouselProps> =
 
       useEffect(() => {
         if (!isSliding && activeIndex !== renderedActiveIndex) {
-          if (nextDirectionRef.current) {
-            setDirection(nextDirectionRef.current);
+          // A controlled carousel may rerender before the requested index arrives.
+          const pending = pendingSlideRef.current;
+          pendingSlideRef.current = null;
+          if (pending && pending.index === activeIndex) {
+            setDirection(pending.direction);
           } else {
             setDirection(
               (activeIndex || 0) > renderedActiveIndex ? 'next' : 'prev',
@@ -280,12 +286,6 @@ const Carousel: DynamicRefForwardingComponent<'div', CarouselProps> =
           setRenderedActiveIndex(activeIndex || 0);
         }
       }, [activeIndex, isSliding, renderedActiveIndex, slide]);
-
-      useEffect(() => {
-        if (nextDirectionRef.current) {
-          nextDirectionRef.current = null;
-        }
-      });
 
       let numChildren = 0;
       let activeChildInterval: number | undefined;
@@ -316,7 +316,10 @@ const Carousel: DynamicRefForwardingComponent<'div', CarouselProps> =
             nextActiveIndex = numChildren > 0 ? numChildren - 1 : 0;
           }
 
-          nextDirectionRef.current = 'prev';
+          pendingSlideRef.current = {
+            index: nextActiveIndex,
+            direction: 'prev',
+          };
           onSelect?.(nextActiveIndex, event);
         },
         [isSliding, renderedActiveIndex, onSelect, wrap, numChildren],
@@ -337,7 +340,7 @@ const Carousel: DynamicRefForwardingComponent<'div', CarouselProps> =
           nextActiveIndex = 0;
         }
 
-        nextDirectionRef.current = 'next';
+        pendingSlideRef.current = { index: nextActiveIndex, direction: 'next' };
 
         onSelect?.(nextActiveIndex, event);
       });
@@ -540,6 +543,7 @@ const Carousel: DynamicRefForwardingComponent<'div', CarouselProps> =
         () =>
           indicators &&
           Array.from({ length: numChildren }, (_, index) => (event) => {
+            pendingSlideRef.current = null;
             onSelect?.(index, event);
           }),
         [indicators, numChildren, onSelect],
