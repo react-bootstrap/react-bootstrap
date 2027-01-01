@@ -1129,4 +1129,101 @@ describe('<Carousel>', () => {
       expect(onSelectSpy).toHaveBeenCalledWith(0, undefined);
     });
   });
+
+  describe('when a slide is interrupted', () => {
+    const renderItems = (name: string, count: number) =>
+      Array.from({ length: count }, (_, index) => (
+        <Carousel.Item
+          key={`${name}-${index}`}
+          data-testid={CarouselItemTestId}
+          style={{ transition: 'transform 100ms linear' }}
+        >
+          {`${name} ${index}`}
+        </Carousel.Item>
+      ));
+
+    const expectActiveItem = (text: string) =>
+      waitFor(() => {
+        const activeItems = screen
+          .getAllByTestId(CarouselItemTestId)
+          .filter((item) => item.classList.contains('active'));
+        expect(activeItems.map((item) => item.textContent)).toEqual([text]);
+      });
+
+    it('should keep working when the items are replaced', async () => {
+      const onSlideSpy = vi.fn();
+      const onSlidSpy = vi.fn();
+      const props = { interval: null, onSlide: onSlideSpy, onSlid: onSlidSpy };
+
+      const { rerender } = render(
+        <Carousel {...props}>{renderItems('old', 3)}</Carousel>,
+      );
+
+      fireEvent.click(screen.getByText('Next'));
+      expect(onSlideSpy).toHaveBeenCalledExactlyOnceWith(1, 'start');
+      expect(onSlidSpy).not.toHaveBeenCalled();
+
+      rerender(<Carousel {...props}>{renderItems('new', 3)}</Carousel>);
+      expect(onSlidSpy).toHaveBeenCalledExactlyOnceWith(1, 'start');
+      await expectActiveItem('new 1');
+
+      fireEvent.click(screen.getByText('Next'));
+      await expectActiveItem('new 2');
+    });
+
+    it('should keep working when the next item is removed', async () => {
+      const { rerender } = render(
+        <Carousel interval={null} defaultActiveIndex={1}>
+          {renderItems('item', 3)}
+        </Carousel>,
+      );
+
+      fireEvent.click(screen.getByText('Next'));
+      rerender(<Carousel interval={null}>{renderItems('item', 2)}</Carousel>);
+
+      fireEvent.click(screen.getByText('Next'));
+      await expectActiveItem('item 0');
+    });
+
+    it('should keep working when the slide animation is turned off', async () => {
+      const items = renderItems('item', 3);
+      const { rerender } = render(<Carousel interval={null}>{items}</Carousel>);
+
+      fireEvent.click(screen.getByText('Next'));
+      rerender(
+        <Carousel interval={null} slide={false}>
+          {items}
+        </Carousel>,
+      );
+      await expectActiveItem('item 1');
+
+      fireEvent.click(screen.getByText('Next'));
+      await expectActiveItem('item 2');
+    });
+
+    it('should keep working when activeIndex is set before the item exists', async () => {
+      const onSelectSpy = vi.fn();
+      const props = { interval: null, onSelect: onSelectSpy };
+
+      const { rerender } = render(
+        <Carousel {...props} activeIndex={0}>
+          {renderItems('item', 1)}
+        </Carousel>,
+      );
+      rerender(
+        <Carousel {...props} activeIndex={2}>
+          {renderItems('item', 1)}
+        </Carousel>,
+      );
+      rerender(
+        <Carousel {...props} activeIndex={2}>
+          {renderItems('item', 3)}
+        </Carousel>,
+      );
+      await expectActiveItem('item 2');
+
+      fireEvent.click(screen.getByText('Previous'));
+      expect(onSelectSpy).toHaveBeenCalledExactlyOnceWith(1, expect.anything());
+    });
+  });
 });

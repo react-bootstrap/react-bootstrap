@@ -376,8 +376,11 @@ const Carousel: DynamicRefForwardingComponent<'div', CarouselProps> =
       const orderClassName = `${prefix}-item-${direction}`;
       const directionalClassName = `${prefix}-item-${slideDirection}`;
 
+      const slidingItemRef = useRef<HTMLElement | null>(null);
+
       const handleEnter = useCallback(
         (node) => {
+          slidingItemRef.current = node;
           triggerBrowserReflow(node);
 
           onSlide?.(renderedActiveIndex, slideDirection);
@@ -386,10 +389,25 @@ const Carousel: DynamicRefForwardingComponent<'div', CarouselProps> =
       );
 
       const handleEntered = useCallback(() => {
+        slidingItemRef.current = null;
         setIsSliding(false);
 
         onSlid?.(renderedActiveIndex, slideDirection);
       }, [onSlid, renderedActiveIndex, slideDirection]);
+
+      useEffect(() => {
+        if (!isSliding) {
+          return;
+        }
+
+        // The transition only ends for an item that is still there. Without
+        // this, the carousel would keep waiting for it and never slide again.
+        if (!slidingItemRef.current) {
+          setIsSliding(false);
+        } else if (!slidingItemRef.current.isConnected) {
+          handleEntered();
+        }
+      });
 
       const handleKeyDown = useCallback(
         (event) => {
