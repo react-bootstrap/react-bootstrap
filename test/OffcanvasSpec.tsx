@@ -315,4 +315,42 @@ describe('<Offcanvas>', () => {
 
     expect(onUnmountSpy).toHaveBeenCalledOnce();
   });
+
+  it.each([false, true])(
+    'should unlock the body on hide when scroll changes from %s while open',
+    async (scroll) => {
+      const onExitedSpy = vi.fn();
+      const offcanvas = (props) => (
+        <Offcanvas onHide={noop} onExited={onExitedSpy} {...props}>
+          <strong>Message</strong>
+        </Offcanvas>
+      );
+
+      const { rerender } = render(offcanvas({ show: true, scroll }));
+      expect(document.body.style.overflow).toEqual(scroll ? '' : 'hidden');
+
+      rerender(offcanvas({ show: true, scroll: !scroll }));
+      expect(document.body.style.overflow).toEqual(scroll ? 'hidden' : '');
+      expect(document.body.classList.contains('modal-open')).toEqual(scroll);
+
+      rerender(offcanvas({ show: false, scroll: !scroll }));
+      await waitFor(() => expect(onExitedSpy).toHaveBeenCalledOnce());
+      expect(document.body.style.overflow).toEqual('');
+      expect(document.body.classList).not.toContain('modal-open');
+    },
+  );
+
+  it('should unlock the body when scroll changes together with show', async () => {
+    const onExitedSpy = vi.fn();
+    const { rerender } = render(
+      <Offcanvas show onHide={noop} onExited={onExitedSpy} />,
+    );
+    expect(document.body.style.overflow).toEqual('hidden');
+
+    rerender(
+      <Offcanvas show={false} scroll onHide={noop} onExited={onExitedSpy} />,
+    );
+    await waitFor(() => expect(onExitedSpy).toHaveBeenCalledOnce());
+    expect(document.body.style.overflow).toEqual('');
+  });
 });

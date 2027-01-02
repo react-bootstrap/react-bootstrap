@@ -2,8 +2,9 @@ import clsx from 'clsx';
 import useDebouncedCallback from '@restart/hooks/useDebouncedCallback';
 import useEventCallback from '@restart/hooks/useEventCallback';
 import useEventListener from '@restart/hooks/useEventListener';
+import useMergedRefs from '@restart/hooks/useMergedRefs';
 import * as React from 'react';
-import { useCallback, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import BaseModal, { type ModalHandle } from '@restart/ui/Modal';
 import Fade from './Fade.js';
 import OffcanvasBody from './OffcanvasBody.js';
@@ -94,6 +95,8 @@ const Offcanvas = React.forwardRef<ModalHandle, OffcanvasProps>(
     ref,
   ) => {
     const offcanvasRef = useRef<HTMLElement>(null);
+    const modalRef = useRef<ModalHandle>(null);
+    const mergedRef = useMergedRefs(ref as any, modalRef);
     const modalManager = useRef<BootstrapModalManager>(null);
     bsPrefix = useBootstrapPrefix(bsPrefix, 'offcanvas');
     const handleHide = useEventCallback(onHide);
@@ -135,6 +138,26 @@ const Offcanvas = React.forwardRef<ModalHandle, OffcanvasProps>(
       return getSharedManager();
     }
 
+    const manager = getModalManager();
+    const prevManagerRef = useRef(manager);
+
+    // Only the manager that the modal was added to can remove it again, so move
+    // the modal when `scroll` changes the manager of an open offcanvas.
+    useEffect(() => {
+      const prevManager = prevManagerRef.current;
+      const modal = modalRef.current;
+      prevManagerRef.current = manager;
+
+      if (
+        manager !== prevManager &&
+        modal &&
+        prevManager.modals.includes(modal)
+      ) {
+        prevManager.remove(modal);
+        manager.add(modal);
+      }
+    }, [manager]);
+
     const handleEnter = (node, ...args) => {
       if (node) node.style.visibility = 'visible';
       onEnter?.(node, ...args);
@@ -175,7 +198,7 @@ const Offcanvas = React.forwardRef<ModalHandle, OffcanvasProps>(
       <ModalContext.Provider value={modalContext}>
         <BaseModal
           show={show}
-          ref={ref}
+          ref={mergedRef}
           backdrop={backdrop}
           container={container}
           keyboard={keyboard}
@@ -192,7 +215,7 @@ const Offcanvas = React.forwardRef<ModalHandle, OffcanvasProps>(
           onExit={onExit}
           onExiting={onExiting}
           onExited={handleExited}
-          manager={getModalManager()}
+          manager={manager}
           transition={DialogTransition}
           backdropTransition={BackdropTransition}
           renderBackdrop={renderBackdrop}
