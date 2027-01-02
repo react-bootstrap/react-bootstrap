@@ -10,7 +10,10 @@ import BsDropdownContext from './DropdownContext.js';
 import { useBootstrapPrefix } from './ThemeProvider.js';
 import useWrappedRefWithWarning from './useWrappedRefWithWarning.js';
 
-export interface DropdownToggleProps extends Omit<ButtonProps, 'as'> {
+export interface DropdownToggleProps extends Omit<
+  ButtonProps,
+  'as' | 'onChange'
+> {
   /**
    * Element used to render the component.
    *
